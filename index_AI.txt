@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+	<html lang="ar">
+	
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Intent Network - SaaS Intelligence</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b1b2b;
+      color: #ffffff;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: #081625;
+      border-bottom: 1px solid #1f3a55;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #d4af37;
+    }
+
+    .status {
+      font-size: 12px;
+      color: #00ff88;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      height: calc(100vh - 50px);
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .feed {
+      background: #0f2a3d;
+      padding: 10px;
+      border-radius: 10px;
+      overflow-y: auto;
+    }
+
+    .card {
+      background: #12324a;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border-left: 4px solid #d4af37;
+    }
+
+    .strength {
+      color: #00ffcc;
+      font-weight: bold;
+    }
+
+    .pred {
+      color: #ffcc00;
+      font-size: 12px;
+    }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel {
+      background: #0f2a3d;
+      padding: 10px;
+      border-radius: 10px;
+      flex: 1;
+    }
+
+    .label {
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    /* LOGIN */
+    .login {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.85);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login-box {
+      background: #0f2a3d;
+      padding: 20px;
+      border-radius: 10px;
+      width: 280px;
+      text-align: center;
+    }
+
+    input {
+      width: 90%;
+      padding: 8px;
+      margin: 5px 0;
+      border: none;
+      border-radius: 5px;
+    }
+
+    button {
+      padding: 8px 12px;
+      background: #d4af37;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="login">
+  <div class="login-box">
+    <h3>Global Intent Network</h3>
+    <input placeholder="Username" />
+    <input type="password" placeholder="Password" />
+    <button onclick="enter()">Enter</button>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="title">Global Intent Network</div>
+  <div class="status">🟢 LIVE INTELLIGENCE</div>
+</div>
+
+<div class="container">
+
+  <div class="feed">
+    <h3>Intent Feed</h3>
+    <div id="feed"></div>
+  </div>
+
+  <div class="side">
+    <div class="panel">
+      <div class="label">Trend Radar</div>
+      <p>Live signals...</p>
+    </div>
+
+    <div class="panel">
+      <div class="label">AI Engine</div>
+      <p>Active</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+function enter(){
+  document.getElementById("login").style.display="none";
+}
+
+const seeds = [
+  {name:"Gold Investment",base:65},
+  {name:"Remote Jobs",base:60},
+  {name:"Crypto Market",base:70},
+  {name:"AI Adoption",base:75},
+  {name:"Forex Trading",base:68}
+];
+
+let history = {};
+
+function calc(base, prev){
+  const noise = Math.random()*10-5;
+  return Math.max(40, Math.min(100, Math.round(base + noise + (base-prev)*0.3)));
+}
+
+function predict(c,p){
+  return Math.round(c + (c-p)*0.5);
+}
+
+function generate(){
+  return seeds.map(s=>{
+    const prev = history[s.name]?.c || s.base;
+    const current = calc(s.base, prev);
+    const predicted = predict(current, prev);
+    history[s.name] = {c:current};
+    return {name:s.name,current,predicted};
+  }).sort((a,b)=>b.current-a.current);
+}
+
+function render(){
+  const feed=document.getElementById("feed");
+  feed.innerHTML="";
+  generate().forEach(i=>{
+    const div=document.createElement("div");
+    div.className="card";
+    div.innerHTML=`
+      🔥 ${i.name}<br/>
+      <span class="strength">Strength: ${i.current}</span><br/>
+      <span class="pred">Prediction: ${i.predicted}</span>
+    `;
+    feed.appendChild(div);
+  });
+}
+
+render();
+setInterval(render,3000);
+
+</script>
+
+</body>
+</html>
